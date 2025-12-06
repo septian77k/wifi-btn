@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Remote Click - Setup</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: #f5f5f5;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        h1 {
+            color: #333;
+            margin-bottom: 20px;
+        }
+        .info-box {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .info-box h2 {
+            color: #667eea;
+            margin-bottom: 10px;
+            font-size: 18px;
+        }
+        .screen-info {
+            color: #666;
+            margin-bottom: 10px;
+        }
+        .instruction {
+            background: #fff3cd;
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 4px solid #ffc107;
+            margin-bottom: 20px;
+        }
+        .quick-tip {
+            background: #d1ecf1;
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 4px solid #17a2b8;
+            margin-bottom: 20px;
+            color: #0c5460;
+        }
+        .quick-tip strong {
+            display: block;
+            margin-bottom: 5px;
+        }
+        .form-group {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+        }
+        input {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #ddd;
+            border-radius: 6px;
+            font-size: 16px;
+            margin-bottom: 15px;
+        }
+        input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        button {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        button:hover {
+            background: #5568d3;
+        }
+        button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+        .points-list {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .point-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px;
+            border-bottom: 1px solid #eee;
+        }
+        .point-item:last-child {
+            border-bottom: none;
+        }
+        .point-info {
+            flex: 1;
+        }
+        .point-name {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 5px;
+        }
+        .point-coords {
+            color: #666;
+            font-size: 14px;
+        }
+        .delete-btn {
+            background: #f44336;
+            padding: 8px 16px;
+            font-size: 14px;
+        }
+        .delete-btn:hover {
+            background: #d32f2f;
+        }
+        .control-link {
+            display: inline-block;
+            background: #4CAF50;
+            color: white;
+            padding: 12px 24px;
+            border-radius: 6px;
+            text-decoration: none;
+            font-weight: 600;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>⚙️ Setup Remote Click</h1>
+        
+        <div class="info-box">
+            <h2>Informasi Layar</h2>
+            <div class="screen-info">
+                Ukuran layar: <strong>{{ screen_width }} x {{ screen_height }}</strong> pixels
+            </div>
+            <div class="screen-info">
+                Posisi mouse saat ini: <strong id="mousePos" style="color: #667eea; font-size: 18px;">Loading...</strong>
+            </div>
+            <div class="screen-info" style="font-size: 12px; color: #999; margin-top: 5px;">
+                Koordinat diambil langsung dari sistem (real-time)
+            </div>
+        </div>
+
+        <div class="instruction">
+            <strong>📍 Cara Setup:</strong><br>
+            1. Gerakkan mouse ke posisi yang ingin Anda klik<br>
+            2. Lihat koordinat di atas (update otomatis)<br>
+            3. Klik di field "Koordinat X" atau "Y"<br>
+            4. Koordinat akan otomatis terisi!<br>
+            5. Masukkan nama tombol dan klik "Tambah Titik"
+        </div>
+
+        <div class="quick-tip">
+            <strong>💡 Tips Cepat:</strong>
+            Klik di field X atau Y, lalu gerakkan mouse ke posisi target. Koordinat akan otomatis terisi!
+        </div>
+
+        <div class="form-group">
+            <h2 style="margin-bottom: 15px;">Tambah Titik Klik Baru</h2>
+            <form id="addPointForm">
+                <label for="pointName">Nama Tombol:</label>
+                <input type="text" id="pointName" placeholder="Contoh: Play Button" required>
+                
+                <label for="pointX">Koordinat X:</label>
+                <input type="number" id="pointX" placeholder="0" required>
+                
+                <label for="pointY">Koordinat Y:</label>
+                <input type="number" id="pointY" placeholder="0" required>
+                
+                <button type="submit">Tambah Titik</button>
+            </form>
+        </div>
+
+        <div class="points-list">
+            <h2 style="margin-bottom: 15px;">Titik-titik yang Tersimpan</h2>
+            <div id="pointsList"></div>
+            <a href="/" class="control-link">🖱️ Buka Halaman Control</a>
+            <a href="/qr" class="control-link" style="background: #667eea; margin-left: 10px;">📱 Lihat QR Code</a>
+        </div>
+    </div>
+
+    <script>
+        let points = {};
+
+        // Update posisi mouse dari server (real-time)
+        async function updateMousePosition() {
+            try {
+                const response = await fetch('/api/mouse-position');
+                const pos = await response.json();
+                document.getElementById('mousePos').textContent = `X: ${pos.x}, Y: ${pos.y}`;
+                
+                // Auto-fill form jika sedang fokus
+                const xInput = document.getElementById('pointX');
+                const yInput = document.getElementById('pointY');
+                if (document.activeElement === xInput || document.activeElement === yInput) {
+                    xInput.value = pos.x;
+                    yInput.value = pos.y;
+                }
+            } catch (error) {
+                console.error('Error getting mouse position:', error);
+            }
+        }
+
+        // Update setiap 100ms untuk real-time tracking
+        setInterval(updateMousePosition, 100);
+
+        async function loadPoints() {
+            const response = await fetch('/api/points');
+            points = await response.json();
+            renderPoints();
+        }
+
+        function renderPoints() {
+            const container = document.getElementById('pointsList');
+            
+            if (Object.keys(points).length === 0) {
+                container.innerHTML = '<p style="color: #999; text-align: center;">Belum ada titik tersimpan</p>';
+                return;
+            }
+
+            container.innerHTML = '';
+            for (const [name, point] of Object.entries(points)) {
+                const item = document.createElement('div');
+                item.className = 'point-item';
+                item.innerHTML = `
+                    <div class="point-info">
+                        <div class="point-name">${name}</div>
+                        <div class="point-coords">X: ${point.x}, Y: ${point.y}</div>
+                    </div>
+                    <button class="delete-btn" onclick="deletePoint('${name}')">Hapus</button>
+                `;
+                container.appendChild(item);
+            }
+        }
+
+        document.getElementById('addPointForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const name = document.getElementById('pointName').value;
+            const x = parseInt(document.getElementById('pointX').value);
+            const y = parseInt(document.getElementById('pointY').value);
+
+            try {
+                const response = await fetch('/api/points', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ name, x, y })
+                });
+
+                if (response.ok) {
+                    alert('Titik berhasil ditambahkan!');
+                    document.getElementById('addPointForm').reset();
+                    loadPoints();
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                alert('Gagal menambahkan titik');
+            }
+        });
+
+        async function deletePoint(name) {
+            if (!confirm(`Hapus titik "${name}"?`)) return;
+
+            try {
+                const response = await fetch(`/api/points/${encodeURIComponent(name)}`, {
+                    method: 'DELETE'
+                });
+
+                const result = await response.json();
+                
+                if (result.success) {
+                    alert('Titik berhasil dihapus!');
+                    loadPoints();
+                } else {
+                    alert('Gagal menghapus titik: ' + result.message);
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                alert('Gagal menghapus titik: ' + error.message);
+            }
+        }
+
+        // Load points saat halaman dimuat
+        loadPoints();
+    </script>
+</body>
+</html>

@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Remote Click - Control</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        h1 {
+            color: white;
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 28px;
+        }
+        .button-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 15px;
+        }
+        .click-button {
+            background: white;
+            border: none;
+            border-radius: 12px;
+            padding: 30px 20px;
+            font-size: 18px;
+            font-weight: 600;
+            color: #667eea;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            position: relative;
+            overflow: hidden;
+        }
+        .click-button:active {
+            transform: scale(0.95);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .click-button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+        .click-button.clicked {
+            background: #4CAF50;
+            color: white;
+        }
+        .coords {
+            font-size: 12px;
+            color: #999;
+            margin-top: 8px;
+            display: block;
+        }
+        .empty-state {
+            background: white;
+            border-radius: 12px;
+            padding: 40px;
+            text-align: center;
+            color: #666;
+        }
+        .empty-state h2 {
+            margin-bottom: 10px;
+            color: #333;
+        }
+        .empty-state p {
+            margin-bottom: 20px;
+        }
+        .setup-link {
+            display: inline-block;
+            background: #667eea;
+            color: white;
+            padding: 12px 24px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 600;
+        }
+        .keyboard-section {
+            background: rgba(255,255,255,0.1);
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 30px;
+        }
+        .arrow-keys {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+        .arrow-row {
+            display: flex;
+            gap: 10px;
+        }
+        .arrow-btn {
+            width: 70px;
+            height: 70px;
+            background: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 28px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            color: #667eea;
+            font-weight: bold;
+        }
+        .arrow-btn:active {
+            transform: scale(0.9);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            background: #4CAF50;
+            color: white;
+        }
+        .extra-keys {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        .key-btn {
+            background: white;
+            border: none;
+            border-radius: 8px;
+            padding: 12px 20px;
+            font-size: 14px;
+            font-weight: 600;
+            color: #667eea;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            min-width: 80px;
+        }
+        .key-btn:active {
+            transform: scale(0.95);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            background: #4CAF50;
+            color: white;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🖱️ Remote Click</h1>
+        
+        <!-- Keyboard Controls -->
+        <div class="keyboard-section">
+            <h2 style="color: white; font-size: 18px; margin-bottom: 15px; text-align: center;">⌨️ Keyboard</h2>
+            <div class="arrow-keys">
+                <button class="arrow-btn" onclick="pressKey('up')">▲</button>
+                <div class="arrow-row">
+                    <button class="arrow-btn" onclick="pressKey('left')">◄</button>
+                    <button class="arrow-btn" onclick="pressKey('down')">▼</button>
+                    <button class="arrow-btn" onclick="pressKey('right')">►</button>
+                </div>
+            </div>
+            <div class="extra-keys">
+                <button class="key-btn" onclick="pressKey('enter')">Enter</button>
+                <button class="key-btn" onclick="pressKey('space')">Space</button>
+                <button class="key-btn" onclick="pressKey('esc')">Esc</button>
+            </div>
+        </div>
+
+        <!-- Click Points -->
+        <div id="buttonContainer"></div>
+        
+        <div style="margin-top: 20px; text-align: center; display: flex; gap: 15px; justify-content: center; flex-wrap: wrap;">
+            <a href="/setup" style="background: white; color: #667eea; padding: 10px 20px; border-radius: 8px; text-decoration: none; font-weight: 600; font-size: 14px;">⚙️ Setup</a>
+            <a href="/logout" style="background: rgba(255,255,255,0.2); color: white; padding: 10px 20px; border-radius: 8px; text-decoration: none; font-weight: 600; font-size: 14px;">🚪 Logout</a>
+        </div>
+    </div>
+
+    <script>
+        let points = {};
+
+        async function loadPoints() {
+            const response = await fetch('/api/points');
+            points = await response.json();
+            renderButtons();
+        }
+
+        function renderButtons() {
+            const container = document.getElementById('buttonContainer');
+            
+            container.innerHTML = '<h2 style="color: white; font-size: 18px; margin-bottom: 15px; text-align: center;">🖱️ Click Points</h2>';
+            
+            if (Object.keys(points).length === 0) {
+                container.innerHTML += `
+                    <div class="empty-state">
+                        <h2>Belum ada tombol</h2>
+                        <p>Buka halaman setup untuk menambahkan titik klik</p>
+                        <a href="/setup" class="setup-link">Buka Setup</a>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML += '<div class="button-grid"></div>';
+            const grid = container.querySelector('.button-grid');
+
+            for (const [name, point] of Object.entries(points)) {
+                const button = document.createElement('button');
+                button.className = 'click-button';
+                button.innerHTML = `
+                    ${name}
+                    <span class="coords">(${point.x}, ${point.y})</span>
+                `;
+                button.onclick = () => clickPoint(name, button);
+                grid.appendChild(button);
+            }
+        }
+
+        async function clickPoint(name, button) {
+            try {
+                button.classList.add('clicked');
+                button.disabled = true;
+                
+                const response = await fetch(`/api/click/${encodeURIComponent(name)}`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    }
+                });
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                
+                const result = await response.json();
+                console.log('Click result:', result);
+                
+                setTimeout(() => {
+                    button.classList.remove('clicked');
+                    button.disabled = false;
+                }, 300);
+            } catch (error) {
+                console.error('Error:', error);
+                alert('Gagal melakukan klik: ' + error.message);
+                button.classList.remove('clicked');
+                button.disabled = false;
+            }
+        }
+
+        async function pressKey(key) {
+            try {
+                const response = await fetch(`/api/keyboard/${key}`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    }
+                });
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                
+                const result = await response.json();
+                console.log('Key press result:', result);
+            } catch (error) {
+                console.error('Error:', error);
+                alert('Gagal menekan tombol: ' + error.message);
+            }
+        }
+
+        // Load points saat halaman dimuat
+        loadPoints();
+
+        // Refresh points setiap 5 detik
+        setInterval(loadPoints, 5000);
+    </script>
+</body>
+</html>
